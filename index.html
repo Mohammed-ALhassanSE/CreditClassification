@@ -12,83 +12,88 @@
 <body>
 <div class="page">
 
-<div class="topbar">
-  <div class="brand">
-    <svg class="ico big" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>
-    <span>Loan Default Risk Checker</span>
-  </div>
-  <div class="trust">
-    <svg class="ico green" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-    <span>Secure &middot; Reliable &middot; Accurate</span>
-  </div>
-</div>
-
-<header>
-  <h1>Loan Default Risk Checker</h1>
-  <p>Pick an example or enter your own applicant, choose a model, and apply. Demo only. All data is fake.</p>
-</header>
-
-<div id="demo-note" class="demo-note" hidden>Demo model trained on stand-in data. Replace model_data.json with the file exported from your notebook.</div>
-
-<main>
-  <section class="card">
-    <div class="head wrap">
-      <div class="title">
-        <span class="avatar"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
-        <h2>Applicant Details</h2>
-      </div>
-      <div class="modes" id="modes">
-        <button type="button" data-mode="approved">Approved example</button>
-        <button type="button" data-mode="rejected">Rejected example</button>
-        <button type="button" data-mode="custom">Custom</button>
-      </div>
+<!-- screen 1: applicant and decision -->
+<section class="screen" id="checker">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="ico big" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>
+      <span>Loan Default Risk Checker</span>
     </div>
-    <fieldset id="fields"></fieldset>
-    <div class="row">
-      <label for="model">Model</label>
-      <select id="model"></select>
+    <div class="trust">
+      <svg class="ico green" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>Secure &middot; Reliable &middot; Accurate</span>
     </div>
-    <button type="button" id="apply" class="primary">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
-      Apply for loan
-      <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </button>
-  </section>
+  </div>
 
-  <section class="card result" id="result" aria-live="polite"></section>
-</main>
+  <header>
+    <h1>Loan Default Risk Checker</h1>
+    <p>Pick an example or enter your own applicant, choose a model, and apply. Demo only. All data is fake.</p>
+  </header>
 
-<section class="charts">
-  <div class="card">
-    <div class="head">
-      <div class="title">
-        <svg class="ico big" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
-        <h2>Model Comparison</h2>
+  <div id="demo-note" class="demo-note" hidden>Demo model trained on stand-in data. Replace model_data.json with the file exported from your notebook.</div>
+
+  <main>
+    <section class="card">
+      <div class="head wrap">
+        <div class="title">
+          <span class="avatar"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+          <h2>Applicant Details</h2>
+        </div>
+        <div class="modes" id="modes">
+          <button type="button" data-mode="approved">Approved example</button>
+          <button type="button" data-mode="rejected">Rejected example</button>
+          <button type="button" data-mode="custom">Custom</button>
+        </div>
       </div>
-    </div>
-    <p class="hint">Scores on the validation set.</p>
-    <div id="chart-models" class="chart"></div>
-  </div>
-  <div class="card">
-    <div class="head">
-      <div class="title">
-        <svg class="ico big" viewBox="0 0 24 24"><path d="M12 3l2.8 6 6.2.8-4.5 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.8 9.2 9z"/></svg>
-        <h2>What matters most</h2>
+      <div id="fields" class="grid"></div>
+      <button type="button" id="apply" class="primary">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
+        Apply for loan
+        <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </section>
+
+    <section class="card result" id="result" aria-live="polite"></section>
+  </main>
+
+  <a class="nav" href="#model-results">Model results &darr;</a>
+</section>
+
+<!-- screen 2: metrics and charts -->
+<section class="screen" id="model-results">
+  <div class="charts">
+    <div class="card">
+      <div class="head">
+        <div class="title">
+          <svg class="ico big" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+          <h2>Model Comparison</h2>
+        </div>
       </div>
+      <p class="hint">Scores on the validation set.</p>
+      <div id="chart-models" class="chart"></div>
     </div>
-    <p class="hint" id="imp-hint"></p>
-    <div id="chart-importance" class="chart"></div>
-  </div>
-  <div class="card wide">
-    <div class="head">
-      <div class="title">
-        <svg class="ico big" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
-        <h2>Default rate by loan grade</h2>
+    <div class="card">
+      <div class="head">
+        <div class="title">
+          <svg class="ico big" viewBox="0 0 24 24"><path d="M12 3l2.8 6 6.2.8-4.5 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.8 9.2 9z"/></svg>
+          <h2>What matters most</h2>
+        </div>
       </div>
+      <p class="hint" id="imp-hint"></p>
+      <div id="chart-importance" class="chart"></div>
     </div>
-    <p class="hint">Share of borrowers in the dataset who defaulted.</p>
-    <div id="chart-grade" class="chart"></div>
+    <div class="card wide">
+      <div class="head">
+        <div class="title">
+          <svg class="ico big" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>
+          <h2>Default rate by loan grade</h2>
+        </div>
+      </div>
+      <p class="hint">Share of borrowers in the dataset who defaulted.</p>
+      <div id="chart-grade" class="chart"></div>
+    </div>
   </div>
+  <a class="nav" href="#checker">&uarr; Back to the checker</a>
 </section>
 
 </div>

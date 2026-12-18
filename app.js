@@ -54,18 +54,21 @@ function init(data) {
 
   setMode("approved");
 
-  // draw each chart (and play its animation) when it scrolls into view
-  whenVisible($("chart-models"), drawModelChart);
-  whenVisible($("chart-importance"), drawImportance);
-  whenVisible($("chart-grade"), drawGradeChart);
+  watchResults();
 }
 
-function whenVisible(el, fn) {
-  if (!("IntersectionObserver" in window)) return fn();
+// draw all three charts together each time the second screen comes into view
+function watchResults() {
+  const draw = () => { drawModelChart(); drawImportance(); drawGradeChart(); };
+  if (!("IntersectionObserver" in window)) return draw();
+  let shown = false;
   const io = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) { io.disconnect(); fn(); }
-  }, { threshold: 0.25 });
-  io.observe(el);
+    const e = entries[0];
+    const seen = e.intersectionRect.height / Math.min(e.boundingClientRect.height, window.innerHeight);
+    if (seen >= 0.6 && !shown) { shown = true; draw(); }
+    if (e.intersectionRatio === 0) shown = false;
+  }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+  io.observe($("model-results"));
 }
 
 // ---------- form ----------
@@ -86,6 +89,7 @@ function buildForm() {
     html += "</div>";
   }
   html += '<div class="field"><label for="pct">Loan as % of income</label><input id="pct" readonly></div>';
+  html += '<div class="field"><label for="model">Model</label><select id="model"></select></div>';
   $("fields").innerHTML = html;
 }
 
@@ -105,7 +109,7 @@ function setMode(m) {
   decided = false;
   for (const b of $("modes").children) b.classList.toggle("active", b.dataset.mode === m);
   if (m !== "custom") fillForm(D.examples[m]);
-  $("fields").disabled = m !== "custom";
+  for (const f of FIELDS) $(f.id).disabled = m !== "custom";
   $("result").className = "card result";
   $("result").innerHTML = headHTML() + '<p class="empty">Choose an applicant and a model, then press Apply for loan.</p>';
 }
@@ -215,10 +219,11 @@ function showResult(a) {
 // ---------- charts ----------
 const COLORS = ["#0b2f6e", "#3b73dc", "#7fb0f5"];
 
-function barChart(series, groups, max, fmt) {
-  const W = 560, H = 250, left = 36, bottom = 26, top = 16;
+function barChart(series, groups, max, fmt, W, H) {
+  const left = 36, bottom = 26, top = 16;
   const plotH = H - bottom - top, gw = (W - left) / groups.length;
-  const bw = Math.min(series.length === 1 ? 46 : 34, (gw - 16) / series.length);
+  const bw = series.length === 1 ? Math.min(70, gw * 0.5) : Math.min(34, (gw - 16) / series.length);
+  const showValues = !(series.length > 1 && W < 420);
   let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img">`;
   for (const f of [0, 0.5, 1]) {
     const y = top + plotH * (1 - f);
@@ -231,11 +236,15 @@ function barChart(series, groups, max, fmt) {
       const h = plotH * (v / max), x = x0 + si * bw, y = top + plotH - h;
       const delay = (gi * series.length + si) * 0.06;
       s += `<rect class="b" x="${x}" y="${y}" width="${bw - 2}" height="${h}" rx="3" fill="${COLORS[si % 3]}" style="animation-delay:${delay}s"><title>${series[si]}: ${fmt(v)}</title></rect>`;
-      s += `<text class="v" x="${x + (bw - 2) / 2}" y="${y - 5}" font-size="10" text-anchor="middle" style="animation-delay:${delay + 0.5}s">${fmt(v)}</text>`;
+      if (showValues) s += `<text class="v" x="${x + (bw - 2) / 2}" y="${y - 5}" font-size="10" text-anchor="middle" style="animation-delay:${delay + 0.5}s">${fmt(v)}</text>`;
     });
     s += `<text x="${left + gi * gw + gw / 2}" y="${H - 8}" font-size="12" text-anchor="middle">${g.label}</text>`;
   });
   return s + "</svg>";
+}
+
+function chartWidth(id) {
+  return Math.max(300, $(id).clientWidth);
 }
 
 function drawModelChart() {
@@ -244,13 +253,13 @@ function drawModelChart() {
   const groups = metrics.map((m) => ({ label: m, values: names.map((n) => D.results[n][m]) }));
   const legend = names.map((n, i) => `<span style="--c:${COLORS[i % 3]}">${n}</span>`).join("");
   $("chart-models").innerHTML = `<div class="legend">${legend}</div>` +
-    barChart(names, groups, 1, (v) => Math.round(v * 100) + "%");
+    barChart(names, groups, 1, (v) => Math.round(v * 100) + "%", chartWidth("chart-models"), window.innerHeight < 720 ? 175 : 215);
 }
 
 function drawGradeChart() {
   const grades = Object.keys(D.grade_rate).sort();
   const groups = grades.map((g) => ({ label: g, values: [D.grade_rate[g]] }));
-  $("chart-grade").innerHTML = barChart(["Default rate"], groups, 1, (v) => Math.round(v * 100) + "%");
+  $("chart-grade").innerHTML = barChart(["Default rate"], groups, 1, (v) => Math.round(v * 100) + "%", chartWidth("chart-grade"), window.innerHeight < 720 ? 135 : 165);
 }
 
 function prettyName(col) {
