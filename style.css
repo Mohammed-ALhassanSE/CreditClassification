@@ -1,0 +1,89 @@
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #1b2430;
+  --muted: #5d6b7a;
+  --border: #d5dbe3;
+  --blue: #1f4e79;
+  --green: #2e7d4f;
+  --red: #b3372f;
+  --track: #e4e8ee;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+header, main, .charts, .demo-note { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 32px; padding-bottom: 20px; }
+h1 { margin: 0 0 4px; font-size: 28px; font-weight: 600; }
+h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+header p, .hint { margin: 0; color: var(--muted); }
+.hint { margin-bottom: 12px; font-size: 14px; }
+
+.demo-note { margin-bottom: 16px; }
+.demo-note { background: #fff4d6; border: 1px solid #e5c76b; border-radius: 6px; padding: 10px 14px; max-width: 1000px; font-size: 14px; }
+
+main { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; padding-bottom: 40px; }
+.wide { grid-column: 1 / -1; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+
+.modes { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.modes button {
+  font: inherit; font-size: 14px; padding: 8px 14px; cursor: pointer;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+}
+.modes button.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+fieldset { border: 0; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; min-width: 0; }
+.field label, .row label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+input, select {
+  width: 100%; font: inherit; padding: 8px 10px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+}
+input:disabled, select:disabled { background: #eef1f5; color: var(--text); opacity: 1; }
+input[readonly] { background: #eef1f5; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.row { margin-bottom: 16px; }
+
+.primary {
+  font: inherit; font-weight: 500; width: 100%; padding: 12px; cursor: pointer;
+  background: var(--blue); color: #fff; border: 0; border-radius: 6px;
+}
+.primary:hover { background: #17405f; }
+
+#result .empty { color: var(--muted); margin: 0; }
+.decision { font-size: 32px; font-weight: 600; margin: 0 0 4px; }
+.decision.approved { color: var(--green); }
+.decision.rejected { color: var(--red); }
+.score { margin: 0 0 16px; }
+.meter { position: relative; height: 12px; background: var(--track); border-radius: 6px; overflow: hidden; }
+.meter .fill { height: 100%; }
+.meter .fill.approved { background: var(--green); }
+.meter .fill.rejected { background: var(--red); }
+.meter .mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--text); }
+.meter-labels { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin: 4px 0 16px; }
+.note { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.error { color: var(--red); margin: 0; }
+.error-list { margin: 8px 0 0; padding-left: 20px; color: var(--red); }
+
+.hbar { display: grid; grid-template-columns: 140px 1fr 44px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
+.hbar .track { height: 14px; background: var(--track); border-radius: 3px; }
+.hbar .bar { height: 100%; background: var(--blue); border-radius: 3px; }
+.hbar .val { text-align: right; color: var(--muted); }
+
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; margin-bottom: 8px; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+svg { width: 100%; height: auto; display: block; }
+svg text { font-family: inherit; fill: var(--muted); }
+
+@media (max-width: 800px) {
+  main, .charts { grid-template-columns: 1fr; }
+  fieldset { grid-template-columns: 1fr; }
+  .hbar { grid-template-columns: 110px 1fr 40px; }
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Default Risk Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Loan Default Risk Checker</h1>
+  <p>Pick an example or enter your own applicant, choose a model, and apply. Demo only. All data is fake.</p>
+</header>
+
+<div id="demo-note" class="demo-note" hidden>Demo model trained on stand-in data. Replace model_data.json with the file exported from your notebook.</div>
+
+<main>
+  <section class="card">
+    <h2>Applicant</h2>
+    <div class="modes" id="modes">
+      <button type="button" data-mode="approved">Approved example</button>
+      <button type="button" data-mode="rejected">Rejected example</button>
+      <button type="button" data-mode="custom">Custom</button>
+    </div>
+    <fieldset id="fields"></fieldset>
+    <div class="row">
+      <label for="model">Model</label>
+      <select id="model"></select>
+    </div>
+    <button type="button" id="apply" class="primary">Apply for loan</button>
+  </section>
+
+  <section class="card" id="result" aria-live="polite"></section>
+</main>
+
+<section class="charts">
+  <div class="card">
+    <h2>Model comparison</h2>
+    <p class="hint">Scores on the validation set.</p>
+    <div id="chart-models"></div>
+  </div>
+  <div class="card">
+    <h2>What matters most</h2>
+    <p class="hint" id="imp-hint"></p>
+    <div id="chart-importance"></div>
+  </div>
+  <div class="card wide">
+    <h2>Default rate by loan grade</h2>
+    <p class="hint">Share of borrowers in the dataset who defaulted.</p>
+    <div id="chart-grade"></div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
