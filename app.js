@@ -53,9 +53,19 @@ function init(data) {
   $("fields").addEventListener("input", updatePercent);
 
   setMode("approved");
-  drawModelChart();
-  drawImportance();
-  drawGradeChart();
+
+  // draw each chart (and play its animation) when it scrolls into view
+  whenVisible($("chart-models"), drawModelChart);
+  whenVisible($("chart-importance"), drawImportance);
+  whenVisible($("chart-grade"), drawGradeChart);
+}
+
+function whenVisible(el, fn) {
+  if (!("IntersectionObserver" in window)) return fn();
+  const io = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) { io.disconnect(); fn(); }
+  }, { threshold: 0.25 });
+  io.observe(el);
 }
 
 // ---------- form ----------
@@ -96,7 +106,8 @@ function setMode(m) {
   for (const b of $("modes").children) b.classList.toggle("active", b.dataset.mode === m);
   if (m !== "custom") fillForm(D.examples[m]);
   $("fields").disabled = m !== "custom";
-  $("result").innerHTML = '<h2>Decision</h2><p class="empty">Choose an applicant and a model, then press Apply for loan.</p>';
+  $("result").className = "card result";
+  $("result").innerHTML = headHTML() + '<p class="empty">Choose an applicant and a model, then press Apply for loan.</p>';
 }
 
 function readForm() {
@@ -155,14 +166,19 @@ function predict(model, x) {
 }
 
 // ---------- result ----------
+function headHTML() {
+  return '<div class="head"><div class="title"><svg class="ico big" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><h2>Decision</h2></div></div>';
+}
+
 function apply() {
   const { a, errors } = readForm();
+  $("result").className = "card result";
   if (errors.length) {
-    $("result").innerHTML = '<h2>Decision</h2><p class="error">Please fix these fields:</p><ul class="error-list">' +
+    $("result").innerHTML = headHTML() + '<p class="error">Please fix these fields:</p><ul class="error-list">' +
       errors.map((e) => `<li>${e}</li>`).join("") + "</ul>";
     return;
   }
-  $("result").innerHTML = '<h2>Decision</h2><p class="empty">Reviewing application...</p>';
+  $("result").innerHTML = headHTML() + '<p class="empty">Reviewing application...</p>';
   setTimeout(() => showResult(a), 400);
 }
 
@@ -173,36 +189,49 @@ function showResult(a) {
   const approved = risk < 0.5;
   const cls = approved ? "approved" : "rejected";
   const pct = Math.round(risk * 100);
-  $("result").innerHTML = `
-    <h2>Decision</h2>
-    <p class="decision ${cls}">${approved ? "Approved" : "Rejected"}</p>
-    <p class="score">Default risk score: <strong>${pct}%</strong></p>
-    <div class="meter"><div class="fill ${cls}" style="width:${pct}%"></div><div class="mark"></div></div>
-    <div class="meter-labels"><span>0%</span><span>Rejected at 50% or more</span><span>100%</span></div>
-    <p class="note">${approved ? "The model sees a low chance that this loan will not be repaid."
-                               : "The model sees a high chance that this loan will not be repaid."}</p>
-    <p class="note">Model used: ${name}</p>`;
+  const symbol = approved
+    ? '<path class="mark" pathLength="1" d="M38 62 L54 78 L84 44"/>'
+    : '<path class="mark" pathLength="1" d="M42 42 L78 78 M78 42 L42 78"/>';
+  $("result").className = "card result " + cls;
+  $("result").innerHTML = headHTML() + `
+    <div class="verdict">
+      <svg class="badge" viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring" pathLength="1" cx="60" cy="60" r="52"/>
+        ${symbol}
+      </svg>
+      <p class="decision">${approved ? "Loan Approved" : "Loan Rejected"}</p>
+      <p class="sub">${approved ? "Based on the selected model, this applicant is likely to be approved."
+                                : "Based on the selected model, this applicant is likely to default."}</p>
+      <div class="score-block">
+        <p class="score">Default risk score: <strong>${pct}%</strong></p>
+        <div class="meter"><div class="fill" style="width:${pct}%"></div><div class="mark50"></div></div>
+        <div class="meter-labels"><span>0%</span><span>Rejected at 50% or more</span><span>100%</span></div>
+      </div>
+      <p class="model-note">Model used: ${name}</p>
+    </div>`;
 }
 
 // ---------- charts ----------
-const COLORS = ["#1f4e79", "#6b9bd1", "#9aa5b1"];
+const COLORS = ["#0b2f6e", "#3b73dc", "#7fb0f5"];
 
 function barChart(series, groups, max, fmt) {
-  const W = 560, H = 250, left = 36, bottom = 26, top = 12;
+  const W = 560, H = 250, left = 36, bottom = 26, top = 16;
   const plotH = H - bottom - top, gw = (W - left) / groups.length;
-  const bw = Math.min(34, (gw - 16) / series.length);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  const bw = Math.min(series.length === 1 ? 46 : 34, (gw - 16) / series.length);
+  let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img">`;
   for (const f of [0, 0.5, 1]) {
     const y = top + plotH * (1 - f);
-    s += `<line x1="${left}" x2="${W}" y1="${y}" y2="${y}" stroke="#e4e8ee"/>`;
+    s += `<line x1="${left}" x2="${W}" y1="${y}" y2="${y}" stroke="#e2e9f5"/>`;
     s += `<text x="${left - 6}" y="${y + 4}" font-size="11" text-anchor="end">${Math.round(f * max * 100)}%</text>`;
   }
   groups.forEach((g, gi) => {
     const x0 = left + gi * gw + (gw - bw * series.length) / 2;
     g.values.forEach((v, si) => {
       const h = plotH * (v / max), x = x0 + si * bw, y = top + plotH - h;
-      s += `<rect x="${x}" y="${y}" width="${bw - 2}" height="${h}" fill="${COLORS[si % 3]}"><title>${series[si]}: ${fmt(v)}</title></rect>`;
-      s += `<text x="${x + (bw - 2) / 2}" y="${y - 4}" font-size="10" text-anchor="middle">${fmt(v)}</text>`;
+      const delay = (gi * series.length + si) * 0.06;
+      s += `<rect class="b" x="${x}" y="${y}" width="${bw - 2}" height="${h}" rx="3" fill="${COLORS[si % 3]}" style="animation-delay:${delay}s"><title>${series[si]}: ${fmt(v)}</title></rect>`;
+      s += `<text class="v" x="${x + (bw - 2) / 2}" y="${y - 5}" font-size="10" text-anchor="middle" style="animation-delay:${delay + 0.5}s">${fmt(v)}</text>`;
     });
     s += `<text x="${left + gi * gw + gw / 2}" y="${H - 8}" font-size="12" text-anchor="middle">${g.label}</text>`;
   });
@@ -215,7 +244,7 @@ function drawModelChart() {
   const groups = metrics.map((m) => ({ label: m, values: names.map((n) => D.results[n][m]) }));
   const legend = names.map((n, i) => `<span style="--c:${COLORS[i % 3]}">${n}</span>`).join("");
   $("chart-models").innerHTML = `<div class="legend">${legend}</div>` +
-    barChart(names, groups, 1, (v) => v.toFixed(2));
+    barChart(names, groups, 1, (v) => Math.round(v * 100) + "%");
 }
 
 function drawGradeChart() {
@@ -241,8 +270,8 @@ function drawImportance() {
   $("imp-hint").textContent = "Top features for " + name + ".";
   const top = Object.entries(D.importance[name]).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const max = top[0][1];
-  $("chart-importance").innerHTML = top.map(([col, v]) =>
+  $("chart-importance").innerHTML = top.map(([col, v], i) =>
     `<div class="hbar"><span>${prettyName(col)}</span>` +
-    `<div class="track"><div class="bar" style="width:${(v / max) * 100}%"></div></div>` +
+    `<div class="track"><div class="bar" style="width:${(v / max) * 100}%;animation-delay:${i * 0.06}s"></div></div>` +
     `<span class="val">${Math.round(v * 100)}%</span></div>`).join("");
 }
